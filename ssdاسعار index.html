@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>واجهة المبيعات والتسعير الكاملة - نسخة 5</title>
+<style>
+  :root {
+    --primary: #1f4e78;
+    --accent: #198754;
+    --danger: #dc3545;
+    --amber: #b45309;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+  /* Sticky Top Header Zone: keeps summary, exchange rate, backup buttons, search AND category tabs fixed at top! */
+  .sticky-header-zone {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    border-bottom: 1.5px solid #cbd5e1;
+  }
+
+  .top-bar {
+    background: var(--primary); color: #fff;
+    padding: 7px 10px;
+  }
+  .top-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; margin-bottom: 5px; opacity: 0.95;
+  }
+  .save-pill {
+    background: rgba(25, 135, 84, 0.92); color: #fff;
+    padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 10.5px;
+  }
+  .summary-boxes {
+    display: grid; grid-template-columns: 1.35fr 0.75fr 0.9fr; gap: 6px;
+  }
+  .s-box {
+    background: rgba(255,255,255,0.14); border-radius: 9px; padding: 4px 8px; text-align: center;
+  }
+  .s-label { font-size: 10px; opacity: 0.9; }
+  .s-val { font-size: 16.5px; font-weight: 800; margin-top: 1px; }
+  .btn-reset {
+    width: 100%; height: 100%; border: none; border-radius: 9px;
+    background: var(--danger); color: #fff; font-weight: 700; font-size: 12.5px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .btn-reset:active { opacity: 0.85; }
+
+  /* Exchange Rate Bar */
+  .rate-bar {
+    display: flex; align-items: center; gap: 6px; margin-top: 6px;
+    background: rgba(0,0,0,0.22); padding: 4px 8px; border-radius: 8px; font-size: 11.5px;
+  }
+  .rate-bar label { white-space: nowrap; font-weight: 700; color: #fde68a; }
+  .rate-bar input {
+    width: 86px; padding: 3px 6px; border-radius: 6px; border: 1.5px solid #f59e0b;
+    font-size: 13.5px; font-weight: 800; text-align: center; color: #0f172a; background: #fff;
+  }
+  .btn-unify {
+    margin-right: auto; background: #f59e0b; color: #1e293b; border: none;
+    border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Backup & Reset Strip */
+  .backup-strip {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 10px 2px;
+  }
+  .b-btn {
+    padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-size: 11px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .b-btn.export-btn { border-color: #198754; color: #15803d; background: #f0fdf4; }
+  .b-btn.restore-btn { border-color: #dc3545; color: #b91c1c; background: #fef2f2; }
+
+  /* Search & Fixed Category Tabs */
+  .controls { padding: 5px 10px 6px; background: var(--bg); }
+  .sticky-header-zone { max-width: 100vw; overflow-x: clip; }
+  .search-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .search-input {
+    flex: 1 1 140px; min-width: 0; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border);
+    font-size: 13.5px; background: #fff; outline: none;
+  }
+  .btn-search-go {
+    padding: 7px 10px; border-radius: 9px; border: 1.5px solid var(--primary);
+    background: var(--primary); color: #fff; font-weight: 800; font-size: 12px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .btn-inv-toggle {
+    padding: 0 11px; border-radius: 9px; border: 1.5px solid var(--primary);
+    background: #fff; color: var(--primary); font-weight: 800; font-size: 12.5px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-inv-toggle.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .tabs-wrap {
+    display: flex; align-items: center; gap: 6px; padding-top: 7px;
+  }
+  .tabs-fixed-tag {
+    font-size: 10.5px; font-weight: 800; color: var(--primary);
+    background: #dbeafe; padding: 4px 7px; border-radius: 8px; white-space: nowrap;
+  }
+  .tabs {
+    display: flex; gap: 5px; overflow-x: auto; flex: 1;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    white-space: nowrap; border: 1px solid var(--border); background: #fff;
+    color: var(--text); padding: 5.5px 10px; border-radius: 18px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Unified Horizontal Table */
+  .table-wrap {
+    margin: 6px 8px; background: #fff; border-radius: 10px;
+    border: 1px solid var(--border); overflow-x: auto;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  table {
+    width: 100%; border-collapse: collapse; min-width: 540px; font-size: 13px;
+  }
+  thead th {
+    background: #e2e8f0; color: #0f172a;
+    padding: 8px 4px; font-weight: 800; font-size: 11.5px; text-align: center;
+    border-bottom: 1.5px solid #94a3b8; white-space: nowrap;
+  }
+  thead th:first-child {
+    position: sticky; right: 0; z-index: 3; background: #cbd5e1; text-align: right; padding-right: 8px;
+  }
+  tbody td {
+    padding: 6px 4px; border-bottom: 1px solid #e2e8f0; text-align: center; vertical-align: middle;
+  }
+  tbody td:first-child {
+    position: sticky; right: 0; z-index: 2; background: #fff; text-align: right;
+    padding-right: 8px; font-weight: 700; min-width: 125px; max-width: 145px;
+    border-left: 1px solid #e2e8f0;
+  }
+  tr.selected-row td { background: #f0fdf4 !important; }
+  .cat-sub { display: block; font-size: 10px; font-weight: 400; color: var(--muted); }
+
+  /* Compact Inline Cell Inputs */
+  .cell-in {
+    width: 66px; padding: 5px 3px; border: 1.5px solid #cbd5e1; border-radius: 6px;
+    font-size: 13px; font-weight: 700; text-align: center; background: #f8fafc;
+  }
+  .cell-in:focus { border-color: var(--primary); background: #fff; outline: none; }
+  .cell-in.sell-in { width: 74px; border-color: #93c5fd; background: #eff6ff; color: var(--primary); }
+  .cell-in.usd-in { width: 58px; border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+  .cell-in.cnt-in { width: 44px; }
+  .btn-del-row {
+    border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
+    border-radius: 6px; padding: 4px 7px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-del-row:active { background: #fee2e2; }
+
+  .unit-badge {
+    display: inline-block; font-weight: 800; color: #b45309; font-size: 12.5px; white-space: nowrap;
+  }
+  .cost-syp {
+    display: block; font-size: 10.5px; color: var(--muted); font-weight: 600;
+  }
+
+  /* Quantity Stepper inside Row */
+  .qty-mini { display: inline-flex; align-items: center; gap: 3px; }
+  .qm-btn {
+    width: 26px; height: 28px; border-radius: 6px; border: none;
+    font-size: 16px; font-weight: 800; cursor: pointer; padding: 0;
+  }
+  .qm-minus { background: #fee2e2; color: #b91c1c; }
+  .qm-plus { background: #dcfce7; color: #15803d; }
+  .qm-in {
+    width: 38px; height: 28px; text-align: center; font-size: 14px; font-weight: 800;
+    border: 1.5px solid #94a3b8; border-radius: 6px; background: #fff;
+  }
+
+  .empty-msg { text-align: center; padding: 25px; color: var(--muted); font-size: 14px; }
+  .hidden { display: none !important; }
+
+  /* Invoice Footer Summary Box */
+  .inv-footer {
+    margin: 10px 8px 16px;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 3px 10px rgba(31, 78, 120, 0.12);
+  }
+  .inv-f-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .inv-f-row + .inv-f-row {
+    border-top: 1px dashed #cbd5e1;
+    margin-top: 6px;
+    padding-top: 10px;
+  }
+  .inv-f-grand {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  .inv-f-grand .inv-f-val {
+    background: #eff6ff;
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 1px solid #bfdbfe;
+  }
+  .inv-customer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .inv-c-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .inv-c-input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    background: #f8fafc;
+    outline: none;
+  }
+  .inv-c-input:focus {
+    border-color: var(--primary);
+    background: #ffffff;
+  }
+
+  .btn-save-inv {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(25, 135, 84, 0.25);
+  }
+  .btn-save-inv:active { opacity: 0.88; }
+
+  .saved-inv-panel {
+    margin: 10px 8px 18px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .saved-inv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .saved-inv-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  .btn-clear-all-inv {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .inv-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+  }
+  .inv-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .inv-card-customer {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .inv-card-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .inv-card-sum {
+    text-align: left;
+    font-weight: 900;
+    color: var(--primary);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .inv-card-items {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 12.5px;
+  }
+  .inv-line-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    border-bottom: 1px solid #eef2f6;
+  }
+  .inv-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .btn-del-inv {
+    border: 1px solid #fca5a5;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-view-saved {
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--amber);
+    background: #fffbeb;
+    color: var(--amber);
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-view-saved.active {
+    background: var(--amber);
+    color: #fff;
+  }
+  .toast-banner {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 300;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+
+
+  .inv-share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-share-inv {
+    padding: 9px 10px;
+    border: 1.5px solid #1f4e78;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1f4e78;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-dl-inv {
+    padding: 9px 10px;
+    border: 1.5px solid #0f766e;
+    border-radius: 9px;
+    background: #f0fdfa;
+    color: #0f766e;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .inv-card-mini-btn {
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1e40af;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .inv-card-mini-dl {
+    border: 1px solid #99f6e4;
+    background: #f0fdfa;
+    color: #115e59;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .share-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .share-modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+  }
+  .share-modal-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .share-preview-ta {
+    width: 100%;
+    height: 210px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px;
+    font-size: 13px;
+    line-height: 1.55;
+    background: #f8fafc;
+    color: #0f172a;
+    resize: none;
+  }
+  .share-modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .share-modal-close {
+    grid-column: 1 / -1;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+
+  
+  .action-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 0 10px 6px;
+    background: var(--bg);
+  }
+  .btn-bar-act {
+    padding: 7px 8px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .btn-bar-item {
+    border: 1.5px solid #0f766e;
+    background: #f0fdfa;
+    color: #0f766e;
+  }
+  .btn-bar-cat {
+    border: 1.5px solid #1f4e78;
+    background: #eff6ff;
+    color: #1f4e78;
+  }
+  .btn-bar-act:active { opacity: 0.85; }
+
+  .tab-add-cat {
+    white-space: nowrap;
+    border: 1.5px dashed #1f4e78;
+    background: #f8fafc;
+    color: #1f4e78;
+    padding: 5px 9px;
+    border-radius: 18px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-add-cat:active { background: #eff6ff; }
+
+  .add-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+    z-index: 420; display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .add-modal-card {
+    width: 100%; max-width: 420px; background: #fff; border-radius: 14px;
+    padding: 15px; box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+  }
+  .add-modal-title {
+    font-size: 16px; font-weight: 900; color: var(--primary);
+    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #e2e8f0;
+  }
+  .add-field-group { margin-bottom: 10px; }
+  .add-field-label {
+    display: block; font-size: 12.5px; font-weight: 800; color: #1e293b; margin-bottom: 4px;
+  }
+  .add-field-in, .add-field-sel {
+    width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+    font-size: 14px; font-weight: 700; color: #0f172a; background: #f8fafc; outline: none;
+  }
+  .add-field-in:focus, .add-field-sel:focus { border-color: var(--primary); background: #fff; }
+  .add-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .add-modal-btns {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 14px;
+  }
+  .btn-confirm-add {
+    padding: 10px; border: none; border-radius: 9px; background: var(--accent);
+    color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .btn-cancel-add {
+    padding: 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f1f5f9;
+    color: #334155; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="sticky-header-zone">
+  <div class="top-bar">
+    <div class="top-meta">
+      <span id="topCatalogMeta">المواد المعتمدة (167 مادة • 4 أقسام)</span>
+      <span class="save-pill" id="saveStatusBadge">حفظ تلقائي مفعّل ✓</span>
+    </div>
+    <div class="summary-boxes">
+      <div class="s-box">
+        <div class="s-label">إجمالي الفاتورة</div>
+        <div class="s-val" id="totalAmount">0</div>
+      </div>
+      <div class="s-box">
+        <div class="s-label">القطع</div>
+        <div class="s-val" id="totalItems">0</div>
+      </div>
+      <button class="btn-reset" onclick="resetInvoice()">
+        <span>تصفير</span>
+        <span style="font-size:9.5px;font-weight:400;">فاتورة جديدة</span>
+      </button>
+    </div>
+
+    <!-- Exchange Rate Bar -->
+    <div class="rate-bar">
+      <label id="rateLabel">صرف الدولار (غذائيات):</label>
+      <input type="number" id="activeRateInput" inputmode="numeric" value="15700" onchange="onRateChange(this.value)">
+      <button class="btn-unify" onclick="unifyAllRates()">تعميم للكل</button>
+    </div>
+  </div>
+
+  <div class="backup-strip">
+    <button class="b-btn export-btn" onclick="exportBackupJson()">💾 حفظ / تصدير نسخة أسعار</button>
+    <button class="b-btn restore-btn" onclick="restoreDefaultPrices()">↩ استعادة الأسعار الأصلية</button>
+  </div>
+
+  <div class="controls">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="ابحث عن المادة..." oninput="renderMainTable()">
+      <button type="button" class="btn-search-go" id="btnSearchTrigger" onclick="triggerSearchAction()">🔍 بحث</button>
+      <button class="btn-inv-toggle" id="btnOnlySelected" onclick="toggleOnlySelected()">الفاتورة (<span id="invCountBadge">0</span>)</button>
+      <button class="btn-view-saved" id="btnSavedInvoices" onclick="toggleSavedInvoicesPanel()">المحفوظة (<span id="savedInvCountBadge">0</span>)</button>
+    </div>
+    <div class="tabs-wrap">
+      <span class="tabs-fixed-tag">مثبّت 📌</span>
+      <div class="tabs" id="categoryTabsList"></div>
+    </div>
+  </div>
+  <div class="action-bar">
+    <button type="button" class="btn-bar-act btn-bar-item" id="btnOpenAddModal" onclick="openAddProductModal()">➕ إضافة مادة</button>
+    <button type="button" class="btn-bar-act btn-bar-cat" id="btnOpenAddCatModal" onclick="openAddCategoryModal()">➕ إضافة صنف</button>
+  </div>
+  </div>
+</div>
+
+<!-- Single Unified Sheet-Style Table -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>المادة</th>
+        <th>العدد</th>
+        <th>سعر المبيع</th>
+        <th id="thDynamic4">القطعة ($)</th>
+        <th id="thDynamic5">الطرد ($)</th>
+        <th id="thDynamic6">عدد الطرد</th>
+        <th>حذف</th>
+      </tr>
+    </thead>
+    <tbody id="mainTableBody"></tbody>
+  </table>
+  <div id="emptyMsg" class="empty-msg hidden">لا توجد مواد مطابقة</div>
+</div>
+
+<!-- Invoice Footer Summary (Shown when opening 'الفاتورة') -->
+<div id="invoiceFooterBox" class="inv-footer hidden">
+  <div class="inv-customer-row">
+    <label for="customerNameInput" class="inv-c-label">اسم الزبون:</label>
+    <input type="text" id="customerNameInput" class="inv-c-input" placeholder="أدخل اسم الزبون هنا..." autocomplete="off">
+  </div>
+  <div class="inv-f-row">
+    <span class="inv-f-label">عدد القطع الإجمالي:</span>
+    <span class="inv-f-val" id="footerTotalItems">0</span>
+  </div>
+  <div class="inv-f-row inv-f-grand">
+    <span class="inv-f-label">إجمالي الفاتورة:</span>
+    <span class="inv-f-val" id="footerTotalAmount">0</span>
+  </div>
+  <button type="button" class="btn-save-inv" onclick="saveCurrentInvoice()">💾 حفظ الفاتورة المباعة</button>
+  <div class="inv-share-actions">
+    <button type="button" class="btn-share-inv" onclick="shareCurrentInvoice()">📤 مشاركة / نسخ</button>
+    <button type="button" class="btn-dl-inv" onclick="downloadCurrentInvoiceTxt()">📄 تصدير ملف</button>
+  </div>
+</div>
+
+<!-- Preview Modal for manual copy/paste if needed -->
+<div id="shareModal" class="share-modal-backdrop hidden">
+  <div class="share-modal-card">
+    <div class="share-modal-title">نص الفاتورة جاهز للمشاركة</div>
+    <textarea id="sharePreviewText" class="share-preview-ta" readonly></textarea>
+    <div class="share-modal-btns">
+      <button type="button" class="btn-share-inv" onclick="copyPreviewText()">📋 نسخ النص</button>
+      <button type="button" class="btn-dl-inv" onclick="downloadPreviewText()">📄 حفظ ملف .txt</button>
+      <button type="button" class="share-modal-close" onclick="closeShareModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- Saved Invoices History Panel -->
+<div id="savedInvoicesPanel" class="saved-inv-panel hidden">
+  <div class="saved-inv-header">
+    <span class="saved-inv-title">الفواتير المباعة المحفوظة</span>
+    <button type="button" class="btn-clear-all-inv" onclick="clearAllSavedInvoices()">🗑 حذف الكل</button>
+  </div>
+  <div id="savedInvoicesList"></div>
+</div>
+
+
+<!-- Add New Product Modal -->
+<div id="addProductModal" class="add-modal-backdrop hidden">
+  <div class="add-modal-card">
+    <div class="add-modal-title">➕ إضافة مادة جديدة</div>
+    <div class="add-field-group">
+      <label class="add-field-label" for="newProdName">اسم المادة *</label>
+      <input type="text" id="newProdName" class="add-field-in" placeholder="مثال: سكر كيلو أو محارم رول...">
+    </div>
+    <div class="add-field-group">
+      <label class="add-field-label" for="newProdCategory">القسم *</label>
+      <select id="newProdCategory" class="add-field-sel">
+        <option value="غذائيات">غذائيات</option>
+        <option value="قهوة واجبان وعصائر">قهوة واجبان وعصائر</option>
+        <option value="منظفات">منظفات</option>
+        <option value="عصائر ومشروبات">عصائر ومشروبات</option>
+      </select>
+    </div>
+    <div class="add-grid-3">
+      <div class="add-field-group">
+        <label class="add-field-label" for="newProdSell">سعر المبيع</label>
+        <input type="number" id="newProdSell" class="add-field-in" inputmode="numeric" value="0">
+      </div>
+      <div class="add-field-group">
+        <label class="add-field-label" for="newProdUsd">الطرد ($)</label>
+        <input type="number" step="0.01" id="newProdUsd" class="add-field-in" inputmode="decimal" value="0">
+      </div>
+      <div class="add-field-group">
+        <label class="add-field-label" for="newProdCount">عدد الطرد</label>
+        <input type="number" id="newProdCount" class="add-field-in" inputmode="numeric" value="1">
+      </div>
+    </div>
+    <div class="add-modal-btns">
+      <button type="button" class="btn-confirm-add" onclick="addNewProduct()">✓ حفظ وإضافة للقائمة</button>
+      <button type="button" class="btn-cancel-add" onclick="closeAddProductModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add New Category Modal -->
+<div id="addCategoryModal" class="add-modal-backdrop hidden">
+  <div class="add-modal-card">
+    <div class="add-modal-title">➕ إضافة صنف جديد</div>
+    <div class="add-field-group">
+      <label class="add-field-label" for="newCatName">اسم الصنف *</label>
+      <input type="text" id="newCatName" class="add-field-in" placeholder="مثال: مكسرات أو معلبات أو ألبان...">
+    </div>
+    <div class="add-field-group">
+      <label class="add-field-label" for="newCatRate">سعر صرف الدولار لهذا الصنف</label>
+      <input type="number" id="newCatRate" class="add-field-in" inputmode="numeric" value="15600">
+    </div>
+    <div class="add-modal-btns">
+      <button type="button" class="btn-confirm-add" onclick="addNewCategory()">✓ حفظ وإضافة الصنف</button>
+      <button type="button" class="btn-cancel-add" onclick="closeAddCategoryModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastBanner" class="toast-banner hidden"></div>
+
+<script>
+const STORAGE_KEY = "shadi_pos_prices_v1";
+const SAVED_INVOICES_KEY = "shadi_pos_saved_invoices_v1";
+const INITIAL_RATES = {"غذائيات": 15700.0, "قهوة واجبان وعصائر": 15500.0, "منظفات": 15600.0, "عصائر ومشروبات": 15600};
+const INITIAL_PRODUCTS = [{"category": "غذائيات", "name": "برغل", "sellPrice": 15000, "packUsd": 8.6, "packCount": 10}, {"category": "غذائيات", "name": "قمح", "sellPrice": 14500, "packUsd": 8.0, "packCount": 10}, {"category": "غذائيات", "name": "سميد", "sellPrice": 16000, "packUsd": 4.5, "packCount": 5}, {"category": "غذائيات", "name": "عدس شوربة", "sellPrice": 19000, "packUsd": 11.1, "packCount": 10}, {"category": "غذائيات", "name": "عدس مجدرة", "sellPrice": 19000, "packUsd": 11.1, "packCount": 10}, {"category": "غذائيات", "name": "ذرة بوشار", "sellPrice": 22000, "packUsd": 12.0, "packCount": 10}, {"category": "غذائيات", "name": "فاصولياء", "sellPrice": 32000, "packUsd": 9.3, "packCount": 5}, {"category": "غذائيات", "name": "حمص حب", "sellPrice": 24000, "packUsd": 13.7, "packCount": 10}, {"category": "غذائيات", "name": "فول يابس", "sellPrice": 24000, "packUsd": 8.65, "packCount": 5}, {"category": "غذائيات", "name": "رز هشام مصري", "sellPrice": 19000, "packUsd": 11.1, "packCount": 10}, {"category": "غذائيات", "name": "رز بيوت الشام", "sellPrice": 15000, "packUsd": 8.5, "packCount": 10}, {"category": "غذائيات", "name": "رز كبسة كريمي هشام", "sellPrice": 30000, "packUsd": 21.75, "packCount": 12}, {"category": "غذائيات", "name": "رز المحمود كيلو", "sellPrice": 0, "packUsd": 0, "packCount": 10}, {"category": "غذائيات", "name": "رز محمود فرط", "sellPrice": 28000, "packUsd": 40.0, "packCount": 25}, {"category": "غذائيات", "name": "رز مصري فرط", "sellPrice": 13000, "packUsd": 18.0, "packCount": 25}, {"category": "غذائيات", "name": "معكرونة", "sellPrice": 16000, "packUsd": 5.4, "packCount": 6}, {"category": "غذائيات", "name": "شعيرية كيلو", "sellPrice": 16000, "packUsd": 5.4, "packCount": 6}, {"category": "غذائيات", "name": "كشك هشام كيلو", "sellPrice": 60000, "packUsd": 21.5, "packCount": 6}, {"category": "غذائيات", "name": "طحين هشام", "sellPrice": 12000, "packUsd": 3.3, "packCount": 5}, {"category": "غذائيات", "name": "فريكة", "sellPrice": 52000, "packUsd": 15.3, "packCount": 5}, {"category": "غذائيات", "name": "فول علب", "sellPrice": 11000, "packUsd": 6.72, "packCount": 12}, {"category": "غذائيات", "name": "درة علب", "sellPrice": 13000, "packUsd": 9.0, "packCount": 12}, {"category": "غذائيات", "name": "فطر قزاز", "sellPrice": 30000, "packUsd": 20.52, "packCount": 12}, {"category": "غذائيات", "name": "بازلاء علب", "sellPrice": 14000, "packUsd": 9.36, "packCount": 12}, {"category": "غذائيات", "name": "دبس رمان  صغير", "sellPrice": 12000, "packUsd": 7.8, "packCount": 12}, {"category": "غذائيات", "name": "دبس رمان كبير", "sellPrice": 17500, "packUsd": 5.88, "packCount": 6}, {"category": "غذائيات", "name": "خل تفاح", "sellPrice": 8500, "packUsd": 5.4, "packCount": 12}, {"category": "غذائيات", "name": "حلاوة البرج", "sellPrice": 0, "packUsd": 0, "packCount": 12}, {"category": "غذائيات", "name": "حلاوه البرج", "sellPrice": 34000, "packUsd": 23.5, "packCount": 12}, {"category": "غذائيات", "name": "طحينية البرج", "sellPrice": 33000, "packUsd": 22.9, "packCount": 12}, {"category": "غذائيات", "name": "كتشب دوليز صغير", "sellPrice": 17000, "packUsd": 11.0, "packCount": 12}, {"category": "غذائيات", "name": "كتشب دوليز كبيرة", "sellPrice": 24000, "packUsd": 16.0, "packCount": 12}, {"category": "غذائيات", "name": "كتشب جبل الشيخ", "sellPrice": 10000, "packUsd": 6.264, "packCount": 12}, {"category": "غذائيات", "name": "شطة جبل الشيخ", "sellPrice": 6500, "packUsd": 4.08, "packCount": 12}, {"category": "غذائيات", "name": "زيت زيتون صغيرة", "sellPrice": 25000, "packUsd": 35.0, "packCount": 10}, {"category": "غذائيات", "name": "زيت زيتون ليتر", "sellPrice": 84000, "packUsd": 60.0, "packCount": 10}, {"category": "غذائيات", "name": "مايونيز عصارة", "sellPrice": 23000, "packUsd": 15.29, "packCount": 12}, {"category": "غذائيات", "name": "دبس بندورة كيلو", "sellPrice": 24000, "packUsd": 8.49, "packCount": 6}, {"category": "غذائيات", "name": "دبس بندورة ٢ كيلو", "sellPrice": 43000, "packUsd": 10.192, "packCount": 4}, {"category": "غذائيات", "name": "مربى الدرة", "sellPrice": 24000, "packUsd": 0, "packCount": 10}, {"category": "قهوة واجبان وعصائر", "name": "حموي احمر صغير", "sellPrice": 1000, "packUsd": 5.0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حموي احمر وسط", "sellPrice": 2000, "packUsd": 4.0, "packCount": 13}, {"category": "قهوة واجبان وعصائر", "name": "حموي اخضر صغير", "sellPrice": 0, "packUsd": 2.0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حموي اخضر وسط", "sellPrice": 0, "packUsd": 1.5, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "حموي ازرق صغير", "sellPrice": 0, "packUsd": 3.0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حموي ازرق وسط", "sellPrice": 0, "packUsd": 10.0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حموي ازرق وسط", "sellPrice": 0, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "قهوة الشامي ازرق", "sellPrice": 42000, "packUsd": 0, "packCount": 25}, {"category": "قهوة واجبان وعصائر", "name": "حسيب اسود صغيرة", "sellPrice": 0, "packUsd": 4.0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حسيب اسود وسط", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حسيب اخضر وسط", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حسيب دهبي", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حسيب فضي", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حسيب ازرق", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "شاي هشام ظروف", "sellPrice": 14000, "packUsd": 0, "packCount": 1}, {"category": "قهوة واجبان وعصائر", "name": "شاي كرزة ظروف", "sellPrice": 14000, "packUsd": 0, "packCount": 1}, {"category": "قهوة واجبان وعصائر", "name": "شاي هشام نص كيلو", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "شاي كرزة ٤٥٠ غرام", "sellPrice": 75000, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "كاستر تنك", "sellPrice": 15000, "packUsd": 0, "packCount": 1}, {"category": "قهوة واجبان وعصائر", "name": "نشا درة", "sellPrice": 15000, "packUsd": 0, "packCount": 1}, {"category": "قهوة واجبان وعصائر", "name": "كاكاو نسرين", "sellPrice": 10000, "packUsd": 0, "packCount": 10}, {"category": "قهوة واجبان وعصائر", "name": "كريم كراميل", "sellPrice": 10000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "كريمة شانتيه", "sellPrice": 17000, "packUsd": 0, "packCount": 10}, {"category": "قهوة واجبان وعصائر", "name": "شاي كرزة100 ظرف", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "شاي هشام ١٠٠ ظرف", "sellPrice": 0, "packUsd": 4.0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "زبدة اونا", "sellPrice": 9000, "packUsd": 7.0, "packCount": 30}, {"category": "قهوة واجبان وعصائر", "name": "جبنة المراعي", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "جبنة المراعي مربعات", "sellPrice": 11000, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "جبنة غودي", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "جبنة نيوبارك", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "لبنة نيوبارك", "sellPrice": 20000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "فشقوان نيوبارك", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "قشفوان عادي", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "لبن هوى الشام", "sellPrice": 18500, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "باباي كبيرة", "sellPrice": 17500, "packUsd": 0, "packCount": 24}, {"category": "قهوة واجبان وعصائر", "name": "حليب هوى الشام", "sellPrice": 17500, "packUsd": 0, "packCount": 6}, {"category": "قهوة واجبان وعصائر", "name": "حليب نيوبارك", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "شوكلا نيوبارك دهبي", "sellPrice": 32000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "شوكلا نيوبارك احمر", "sellPrice": 25000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "شوكلا معضماني بني", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "قهوة واجبان وعصائر", "name": "لبن كيلو", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "منظفات", "name": "شامبو نورا كبير", "sellPrice": 54000, "packUsd": 18.86, "packCount": 6}, {"category": "منظفات", "name": "شامبو نورا صغير", "sellPrice": 34000, "packUsd": 11.99, "packCount": 6}, {"category": "منظفات", "name": "شامبو اوليفا", "sellPrice": 45000, "packUsd": 15.96, "packCount": 6}, {"category": "منظفات", "name": "او ليفا دهبي", "sellPrice": 28000, "packUsd": 20.5, "packCount": 12}, {"category": "منظفات", "name": "كليستو", "sellPrice": 35000, "packUsd": 24.54, "packCount": 12}, {"category": "منظفات", "name": "بلسم نورا", "sellPrice": 20000, "packUsd": 13.57, "packCount": 12}, {"category": "منظفات", "name": "مدار ٢ كيلو", "sellPrice": 68000, "packUsd": 16.22, "packCount": 4}, {"category": "منظفات", "name": "مدار نص ك اوتوماتيك", "sellPrice": 18000, "packUsd": 0, "packCount": 10}, {"category": "منظفات", "name": "مدار نص كيلو عادي", "sellPrice": 15000, "packUsd": 7.94, "packCount": 10}, {"category": "منظفات", "name": "نورا ٢ كيلو", "sellPrice": 57000, "packUsd": 13.59, "packCount": 4}, {"category": "منظفات", "name": "نورا ٧٠٠ الي", "sellPrice": 23000, "packUsd": 13.27, "packCount": 10}, {"category": "منظفات", "name": "ليتس ٢ كيلو", "sellPrice": 97000, "packUsd": 35.36, "packCount": 4}, {"category": "منظفات", "name": "ليتس سائل للغسيل", "sellPrice": 69000, "packUsd": 20.4, "packCount": 5}, {"category": "منظفات", "name": "سائل كرمل", "sellPrice": 19000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "معطر كرمل", "sellPrice": 20000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "سائل ليتس", "sellPrice": 22000, "packUsd": 14.72, "packCount": 12}, {"category": "منظفات", "name": "معطر ليتس", "sellPrice": 23000, "packUsd": 15.6, "packCount": 12}, {"category": "منظفات", "name": "كلور", "sellPrice": 10000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "فلاش", "sellPrice": 10000, "packUsd": 6.73, "packCount": 12}, {"category": "منظفات", "name": "بي اتش", "sellPrice": 13000, "packUsd": 4.0, "packCount": 12}, {"category": "منظفات", "name": "لاميكس", "sellPrice": 25000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "جت ملمع زجاج", "sellPrice": 16000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "جت قاشط", "sellPrice": 16000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "معطر عافية ملون", "sellPrice": 17000, "packUsd": 0, "packCount": 13}, {"category": "منظفات", "name": "معطر عافية ابيض", "sellPrice": 17000, "packUsd": 0, "packCount": 13}, {"category": "منظفات", "name": "صابون سائل نورا", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "صابون ماتيز قطع", "sellPrice": 6500, "packUsd": 0, "packCount": 20}, {"category": "منظفات", "name": "صابون غار أول", "sellPrice": 10000, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "صابون غار عادي", "sellPrice": 0, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "ليفة جلي وارتكس", "sellPrice": 4000, "packUsd": 0, "packCount": 96}, {"category": "منظفات", "name": "سيفة العائلة", "sellPrice": 6000, "packUsd": 0, "packCount": 10}, {"category": "منظفات", "name": "عملاق كبير", "sellPrice": 0, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "عملاق صغير", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "مبيض الأفراح", "sellPrice": 5000, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "معجون أسنان", "sellPrice": 20000, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "فرشاة أسنان", "sellPrice": 5000, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "كفوف جلي", "sellPrice": 8000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "صابون بوفالو", "sellPrice": 0, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "سائل بوفالو", "sellPrice": 0, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "ساندي", "sellPrice": 17000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "مدار سائل", "sellPrice": 65000, "packUsd": 0, "packCount": 6}, {"category": "منظفات", "name": "ليبرس", "sellPrice": 14000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "اتش كيو", "sellPrice": 8000, "packUsd": 0, "packCount": 12}, {"category": "منظفات", "name": "محارم كرزة", "sellPrice": 15000, "packUsd": 0, "packCount": 10}, {"category": "منظفات", "name": "محارم كنفورت", "sellPrice": 15000, "packUsd": 0, "packCount": 10}, {"category": "منظفات", "name": "محارم كرزة مطبعة", "sellPrice": 16000, "packUsd": 0, "packCount": 10}, {"category": "منظفات", "name": "صابون غار", "sellPrice": 9000, "packUsd": 0, "packCount": 1}, {"category": "منظفات", "name": "ظرف مدار", "sellPrice": 2500, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "جاك", "sellPrice": 10000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "جست بور", "sellPrice": 8000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "دارك بلو", "sellPrice": 9000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "دارك بلو صغيرة", "sellPrice": 0, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "بيبسي بوري", "sellPrice": 6000, "packUsd": 0, "packCount": 30}, {"category": "عصائر ومشروبات", "name": "بيبسي قزم", "sellPrice": 4000, "packUsd": 0, "packCount": 30}, {"category": "عصائر ومشروبات", "name": "بيبسي تنك كبيرة", "sellPrice": 7000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "سلس تنك", "sellPrice": 6000, "packUsd": 0, "packCount": 12}, {"category": "عصائر ومشروبات", "name": "زويا", "sellPrice": 6000, "packUsd": 0, "packCount": 12}, {"category": "عصائر ومشروبات", "name": "فانتا", "sellPrice": 7000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "اورجينال تنك", "sellPrice": 7000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "كينذا مشكل", "sellPrice": 5000, "packUsd": 0, "packCount": 30}, {"category": "عصائر ومشروبات", "name": "كينذا دهبي", "sellPrice": 7000, "packUsd": 0, "packCount": 30}, {"category": "عصائر ومشروبات", "name": "قهوة لونا", "sellPrice": 12000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "سلس قزاز", "sellPrice": 6000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "طاقة صغيرة", "sellPrice": 5000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "شاي مثلج فيرتيكا", "sellPrice": 7000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "رمان طازج", "sellPrice": 5000, "packUsd": 0, "packCount": 30}, {"category": "عصائر ومشروبات", "name": "قهوة فيرتيكا", "sellPrice": 8000, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "كولا صغيرة ماستر", "sellPrice": 4000, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "باباي ليتر", "sellPrice": 17500, "packUsd": 0, "packCount": 4}, {"category": "عصائر ومشروبات", "name": "باباي وسط", "sellPrice": 7000, "packUsd": 0, "packCount": 12}, {"category": "عصائر ومشروبات", "name": "باباي صغير", "sellPrice": 4500, "packUsd": 0, "packCount": 24}, {"category": "عصائر ومشروبات", "name": "حليب هوى الشام", "sellPrice": 17500, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "حليب نيوبارك", "sellPrice": 17500, "packUsd": 0, "packCount": 12}, {"category": "عصائر ومشروبات", "name": "بيبسي جامبو مشكل", "sellPrice": 18000, "packUsd": 0, "packCount": 6}, {"category": "عصائر ومشروبات", "name": "ماستر جامبو مشكل", "sellPrice": 15000, "packUsd": 0, "packCount": 6}, {"category": "عصائر ومشروبات", "name": "بيبسي ليتر مشكل", "sellPrice": 10000, "packUsd": 0, "packCount": 6}, {"category": "عصائر ومشروبات", "name": "عصير اورجينال ليتر ونص", "sellPrice": 24000, "packUsd": 0, "packCount": 6}, {"category": "عصائر ومشروبات", "name": "مي كبيرة", "sellPrice": 5000, "packUsd": 0, "packCount": 6}, {"category": "عصائر ومشروبات", "name": "مي صغيرة", "sellPrice": 3000, "packUsd": 0, "packCount": 12}, {"category": "عصائر ومشروبات", "name": "بذر", "sellPrice": 0, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "فستق", "sellPrice": 0, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "رقائق", "sellPrice": 0, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "درة مقرمش", "sellPrice": 0, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "سحلب", "sellPrice": 0, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "عصير فريش ظرف", "sellPrice": 0, "packUsd": 0, "packCount": 1}, {"category": "عصائر ومشروبات", "name": "٣ ب ١", "sellPrice": 0, "packUsd": 0, "packCount": 1}];
+
+let EXCHANGE_RATES = JSON.parse(JSON.stringify(INITIAL_RATES));
+let PRODUCTS = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+let quantities = {};
+let currentCategory = 'الكل';
+let onlySelected = false;
+let showingSavedInvoices = false;
+let savedInvoices = [];
+
+function formatNum(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function markSaved() {
+  const badge = document.getElementById('saveStatusBadge');
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  badge.textContent = `محفوظ تلقائياً (${timeStr}) ✓`;
+}
+
+function getDeletedInitialKeys() {
+  const currentKeys = new Set(PRODUCTS.map(p => p.category + "||" + p.name));
+  return INITIAL_PRODUCTS
+    .map(ip => ip.category + "||" + ip.name)
+    .filter(k => !currentKeys.has(k));
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      rates: EXCHANGE_RATES,
+      products: PRODUCTS,
+      deletedInitialKeys: getDeletedInitialKeys()
+    }));
+    markSaved();
+  } catch (e) {
+    console.warn("Storage unavailable:", e);
+  }
+}
+
+function deleteProduct(idx) {
+  const p = PRODUCTS[idx];
+  if (!p) return;
+  if (!confirm(`هل تريد حذف المادة "${p.name}" من القائمة؟`)) return;
+
+  PRODUCTS.splice(idx, 1);
+
+  const nextQuantities = {};
+  for (const [kStr, qVal] of Object.entries(quantities)) {
+    const k = parseInt(kStr, 10);
+    if (k < idx) nextQuantities[k] = qVal;
+    else if (k > idx) nextQuantities[k - 1] = qVal;
+  }
+  quantities = nextQuantities;
+
+  saveToStorage();
+  updateCatalogMetaCount();
+  updateTotals();
+  renderMainTable();
+  showToast(`تم حذف "${p.name}" وحفظ التعديل ✓`);
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.rates && Array.isArray(parsed.products)) {
+      EXCHANGE_RATES = Object.assign(JSON.parse(JSON.stringify(INITIAL_RATES)), parsed.rates);
+      const savedMap = new Map();
+      parsed.products.forEach(sp => savedMap.set(sp.category + "||" + sp.name, sp));
+      const initialKeys = new Set(INITIAL_PRODUCTS.map(ip => ip.category + "||" + ip.name));
+      const merged = [];
+      INITIAL_PRODUCTS.forEach(ip => {
+        const key = ip.category + "||" + ip.name;
+        const match = savedMap.get(key);
+        if (match) {
+          merged.push(Object.assign({}, ip, {
+            sellPrice: match.sellPrice,
+            packUsd: match.packUsd,
+            packCount: match.packCount
+          }));
+        } else if (parsed.deletedInitialKeys && Array.isArray(parsed.deletedInitialKeys) && parsed.deletedInitialKeys.includes(key)) {
+          // Intentionally deleted by user
+        } else {
+          merged.push(Object.assign({}, ip));
+        }
+      });
+      parsed.products.forEach(sp => {
+        const key = sp.category + "||" + sp.name;
+        if (!initialKeys.has(key) && sp && sp.name && sp.category) {
+          merged.push({
+            category: sp.category,
+            name: sp.name,
+            sellPrice: Number(sp.sellPrice) || 0,
+            packUsd: Number(sp.packUsd) || 0,
+            packCount: (Number(sp.packCount) > 0) ? Number(sp.packCount) : 1
+          });
+        }
+      });
+      PRODUCTS = merged;
+      markSaved();
+    }
+  } catch (e) {
+    console.warn("Load storage error:", e);
+  }
+}
+
+function restoreDefaultPrices() {
+  if (!confirm("هل تريد استعادة الأسعار وسعر الصرف الأصلية من ملف Excel وإلغاء التعديلات المحفوظة؟")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  EXCHANGE_RATES = JSON.parse(JSON.stringify(INITIAL_RATES));
+  PRODUCTS = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+  currentCategory = 'الكل';
+  quantities = {};
+  renderCategoryTabs();
+  syncRateHeader();
+  updateTotals();
+  updateCatalogMetaCount();
+  renderMainTable();
+  document.getElementById('saveStatusBadge').textContent = "تمت الاستعادة للأصل ✓";
+}
+
+function exportBackupJson() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    rates: EXCHANGE_RATES,
+    products: PRODUCTS,
+    savedInvoices: savedInvoices
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "نسخة_احتياطية_الأسعار_شادي.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function syncRateHeader() {
+  const rateInput = document.getElementById('activeRateInput');
+  const rateLabel = document.getElementById('rateLabel');
+  const firstCat = Object.keys(EXCHANGE_RATES)[0] || 'غذائيات';
+  if (currentCategory === 'الكل') {
+    rateLabel.textContent = `صرف الدولار (${firstCat}):`;
+    rateInput.value = EXCHANGE_RATES[firstCat] || 15600;
+  } else {
+    rateLabel.textContent = `صرف (${currentCategory}):`;
+    rateInput.value = EXCHANGE_RATES[currentCategory] || 15600;
+  }
+}
+
+function onRateChange(val) {
+  const r = parseFloat(val);
+  if (isNaN(r) || r <= 0) return;
+  if (currentCategory === 'الكل') {
+    for (const cat of Object.keys(EXCHANGE_RATES)) EXCHANGE_RATES[cat] = r;
+  } else {
+    EXCHANGE_RATES[currentCategory] = r;
+  }
+  saveToStorage();
+  renderMainTable();
+}
+
+function unifyAllRates() {
+  const r = parseFloat(document.getElementById('activeRateInput').value);
+  if (!isNaN(r) && r > 0) {
+    for (const cat of Object.keys(EXCHANGE_RATES)) EXCHANGE_RATES[cat] = r;
+    saveToStorage();
+    renderMainTable();
+  }
+}
+
+function getAllCategories() {
+  const ordered = [];
+  const seen = new Set();
+  Object.keys(INITIAL_RATES).forEach(c => {
+    if (!seen.has(c)) { seen.add(c); ordered.push(c); }
+  });
+  Object.keys(EXCHANGE_RATES).forEach(c => {
+    if (!seen.has(c)) { seen.add(c); ordered.push(c); }
+  });
+  PRODUCTS.forEach(p => {
+    if (p && p.category && !seen.has(p.category)) {
+      seen.add(p.category);
+      ordered.push(p.category);
+    }
+  });
+  return ordered;
+}
+
+function renderCategoryTabs() {
+  const tabsEl = document.getElementById('categoryTabsList');
+  if (!tabsEl) return;
+  const cats = getAllCategories();
+  if (currentCategory !== 'الكل' && !cats.includes(currentCategory)) {
+    currentCategory = 'الكل';
+  }
+  let htmlTabs = `<button type="button" class="tab-btn ${currentCategory === 'الكل' ? 'active' : ''}" onclick="setCategory('الكل', this)">الكل</button>`;
+  cats.forEach(cat => {
+    const safeCat = cat.replace(/'/g, "\'");
+    const activeCls = currentCategory === cat ? 'active' : '';
+    htmlTabs += `<button type="button" class="tab-btn ${activeCls}" onclick="setCategory('${safeCat}', this)">${cat}</button>`;
+  });
+  htmlTabs += `<button type="button" class="tab-add-cat" onclick="openAddCategoryModal()">+ صنف</button>`;
+  tabsEl.innerHTML = htmlTabs;
+}
+
+function populateCategorySelect(selectedCat) {
+  const sel = document.getElementById('newProdCategory');
+  if (!sel) return;
+  const cats = getAllCategories();
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  if (selectedCat && selectedCat !== 'الكل' && cats.includes(selectedCat)) {
+    sel.value = selectedCat;
+  } else if (cats.length > 0) {
+    sel.value = cats[0];
+  }
+}
+
+function setCategory(cat, btn) {
+  currentCategory = cat;
+  renderCategoryTabs();
+  syncRateHeader();
+  renderMainTable();
+}
+
+function toggleOnlySelected() {
+  onlySelected = !onlySelected;
+  const btn = document.getElementById('btnOnlySelected');
+  btn.classList.toggle('active', onlySelected);
+  renderMainTable();
+}
+
+function updateQty(idx, delta) {
+  let cur = quantities[idx] || 0;
+  let next = Math.max(0, cur + delta);
+  if (next === 0) delete quantities[idx];
+  else quantities[idx] = next;
+  updateTotals();
+  renderMainTable();
+}
+
+function setDirectQty(idx, val) {
+  let num = parseInt(val, 10);
+  if (isNaN(num) || num <= 0) delete quantities[idx];
+  else quantities[idx] = num;
+  updateTotals();
+  renderMainTable();
+}
+
+function updateField(idx, field, val) {
+  const num = parseFloat(val);
+  if (field === 'sellPrice') {
+    PRODUCTS[idx].sellPrice = isNaN(num) ? 0 : Math.round(num);
+    updateTotals();
+  } else if (field === 'packUsd') {
+    PRODUCTS[idx].packUsd = isNaN(num) ? 0 : num;
+  } else if (field === 'packCount') {
+    PRODUCTS[idx].packCount = (!isNaN(num) && num > 0) ? num : 1;
+  }
+  saveToStorage();
+  renderMainTable();
+}
+
+function resetInvoice() {
+  quantities = {};
+  onlySelected = false;
+  const custIn = document.getElementById('customerNameInput');
+  if (custIn) custIn.value = '';
+  document.getElementById('btnOnlySelected').classList.remove('active');
+  updateTotals();
+  renderMainTable();
+}
+
+function updateTotals() {
+  let total = 0;
+  let count = 0;
+  let lines = 0;
+  for (const [idxStr, qty] of Object.entries(quantities)) {
+    const p = PRODUCTS[parseInt(idxStr, 10)];
+    if (p && qty > 0) {
+      total += p.sellPrice * qty;
+      count += qty;
+      lines += 1;
+    }
+  }
+  document.getElementById('totalAmount').textContent = formatNum(total);
+  document.getElementById('totalItems').textContent = formatNum(count);
+  document.getElementById('invCountBadge').textContent = lines;
+  const fAmt = document.getElementById('footerTotalAmount');
+  const fItm = document.getElementById('footerTotalItems');
+  if (fAmt) fAmt.textContent = formatNum(total);
+  if (fItm) fItm.textContent = formatNum(count);
+}
+
+function triggerSearchAction() {
+  const inp = document.getElementById('searchInput');
+  if (!inp) return;
+  inp.focus();
+  renderMainTable();
+  const tableWrap = document.querySelector('.table-wrap');
+  if (tableWrap) {
+    tableWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function renderMainTable() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const tbody = document.getElementById('mainTableBody');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const footerBox = document.getElementById('invoiceFooterBox');
+  const th4 = document.getElementById('thDynamic4');
+  if (onlySelected) {
+    th4.textContent = 'المجموع';
+    footerBox.classList.remove('hidden');
+  } else {
+    th4.textContent = 'القطعة ($)';
+    footerBox.classList.add('hidden');
+  }
+  let rows = '';
+
+  PRODUCTS.forEach((p, idx) => {
+    if (currentCategory !== 'الكل' && p.category !== currentCategory) return;
+    if (q && !p.name.toLowerCase().includes(q)) return;
+    const qty = quantities[idx] || 0;
+    if (onlySelected && qty === 0) return;
+
+    const rate = EXCHANGE_RATES[p.category] || 15600;
+    const unitUsd = p.packCount > 0 ? (p.packUsd / p.packCount) : 0;
+    const unitCostSyp = Math.round((p.packUsd * rate) / (p.packCount || 1));
+    const rowClass = qty > 0 ? 'selected-row' : '';
+
+    rows += `
+      <tr class="${rowClass}">
+        <td>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+            <span>${p.name}</span>
+            <button type="button" class="btn-del-row" title="حذف المادة" onclick="deleteProduct(${idx})">🗑</button>
+          </div>
+          <span class="cat-sub">${p.category}</span>
+        </td>
+        <td>
+          <div class="qty-mini">
+            <button class="qm-btn qm-minus" onclick="updateQty(${idx}, -1)">−</button>
+            <input class="qm-in" type="number" inputmode="numeric" value="${qty || ''}" placeholder="0" onchange="setDirectQty(${idx}, this.value)">
+            <button class="qm-btn qm-plus" onclick="updateQty(${idx}, 1)">+</button>
+          </div>
+        </td>
+        <td>
+          <input class="cell-in sell-in" type="number" inputmode="numeric" value="${p.sellPrice}" onchange="updateField(${idx}, 'sellPrice', this.value)">
+        </td>
+        <td>
+          ${onlySelected
+            ? `<span style="font-weight:900;color:#1f4e78;font-size:14px;">${formatNum(p.sellPrice * qty)}</span>`
+            : `<span class="unit-badge">${unitUsd.toFixed(2)}$</span><span class="cost-syp">${formatNum(unitCostSyp)}</span>`
+          }
+        </td>
+        <td>
+          <input class="cell-in usd-in" type="number" step="0.01" inputmode="decimal" value="${p.packUsd}" onchange="updateField(${idx}, 'packUsd', this.value)">
+        </td>
+        <td>
+          <input class="cell-in cnt-in" type="number" inputmode="numeric" value="${p.packCount}" onchange="updateField(${idx}, 'packCount', this.value)">
+        </td>
+        <td>
+          <button type="button" class="btn-del-row" title="حذف المادة" onclick="deleteProduct(${idx})">🗑 حذف</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = rows;
+  emptyMsg.classList.toggle('hidden', rows !== '');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastBanner');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+function loadSavedInvoices() {
+  try {
+    const raw = localStorage.getItem(SAVED_INVOICES_KEY);
+    savedInvoices = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(savedInvoices)) savedInvoices = [];
+  } catch (e) {
+    savedInvoices = [];
+  }
+  updateSavedInvBadge();
+}
+
+function persistSavedInvoices() {
+  try {
+    localStorage.setItem(SAVED_INVOICES_KEY, JSON.stringify(savedInvoices));
+  } catch (e) {
+    console.warn("Save invoices error:", e);
+  }
+  updateSavedInvBadge();
+}
+
+function updateSavedInvBadge() {
+  const badge = document.getElementById('savedInvCountBadge');
+  if (badge) badge.textContent = savedInvoices.length;
+}
+
+function saveCurrentInvoice() {
+  const items = [];
+  let totalAmount = 0;
+  let totalItems = 0;
+
+  for (const [idxStr, qty] of Object.entries(quantities)) {
+    const p = PRODUCTS[parseInt(idxStr, 10)];
+    if (p && qty > 0) {
+      const lineTotal = p.sellPrice * qty;
+      items.push({
+        name: p.name,
+        category: p.category,
+        qty: qty,
+        sellPrice: p.sellPrice,
+        lineTotal: lineTotal
+      });
+      totalAmount += lineTotal;
+      totalItems += qty;
+    }
+  }
+
+  if (items.length === 0) {
+    showToast("اختر مادة واحدة على الأقل قبل حفظ الفاتورة");
+    return;
+  }
+
+  const custInput = document.getElementById('customerNameInput');
+  const customerName = (custInput && custInput.value.trim()) ? custInput.value.trim() : "زبون نقدي / بدون اسم";
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ar-SY');
+  const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+
+  const invoiceRecord = {
+    id: Date.now(),
+    invNumber: savedInvoices.length + 1,
+    customerName: customerName,
+    dateTime: `${dateStr} • ${timeStr}`,
+    totalItems: totalItems,
+    totalAmount: totalAmount,
+    items: items
+  };
+
+  savedInvoices.unshift(invoiceRecord);
+  persistSavedInvoices();
+  renderSavedInvoicesList();
+  showToast(`تم حفظ فاتورة (${customerName}) ✓`);
+}
+
+function toggleSavedInvoicesPanel() {
+  showingSavedInvoices = !showingSavedInvoices;
+  const panel = document.getElementById('savedInvoicesPanel');
+  const btn = document.getElementById('btnSavedInvoices');
+  if (showingSavedInvoices) {
+    onlySelected = false;
+    document.getElementById('btnOnlySelected').classList.remove('active');
+    renderMainTable();
+    panel.classList.remove('hidden');
+    btn.classList.add('active');
+    renderSavedInvoicesList();
+  } else {
+    panel.classList.add('hidden');
+    btn.classList.remove('active');
+  }
+}
+
+function renderSavedInvoicesList() {
+  const listEl = document.getElementById('savedInvoicesList');
+  if (!listEl) return;
+
+  if (savedInvoices.length === 0) {
+    listEl.innerHTML = '<div class="empty-msg">لا توجد فواتير محفوظة حالياً.</div>';
+    return;
+  }
+
+  listEl.innerHTML = savedInvoices.map(inv => {
+    const linesHtml = inv.items.map(it => `
+      <div class="inv-line-row">
+        <span>${it.name} × <strong>${it.qty}</strong></span>
+        <span>${formatNum(it.lineTotal)}</span>
+      </div>
+    `).join('');
+
+    return `
+      <div class="inv-card">
+        <div class="inv-card-top">
+          <div>
+            <div class="inv-card-customer">👤 ${inv.customerName}</div>
+            <div class="inv-card-meta">فاتورة #${inv.invNumber} • ${inv.dateTime} • ${inv.totalItems} قطعة</div>
+          </div>
+          <div class="inv-card-sum">${formatNum(inv.totalAmount)}</div>
+        </div>
+        <div class="inv-card-items">
+          ${linesHtml}
+        </div>
+        <div class="inv-card-actions">
+          <button type="button" class="inv-card-mini-btn" onclick="shareSavedInvoice(${inv.id})">📤 مشاركة</button>
+          <button type="button" class="inv-card-mini-dl" onclick="downloadSavedInvoiceTxt(${inv.id})">📄 ملف</button>
+          <button type="button" class="btn-del-inv" onclick="deleteSavedInvoice(${inv.id})">🗑 حذف</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteSavedInvoice(id) {
+  if (!confirm("هل تريد حذف هذه الفاتورة المحفوظة؟")) return;
+  savedInvoices = savedInvoices.filter(inv => inv.id !== id);
+  persistSavedInvoices();
+  renderSavedInvoicesList();
+  showToast("تم حذف الفاتورة");
+}
+
+function clearAllSavedInvoices() {
+  if (savedInvoices.length === 0) return;
+  if (!confirm("هل تريد حذف جميع الفواتير المحفوظة نهائياً؟")) return;
+  savedInvoices = [];
+  persistSavedInvoices();
+  renderSavedInvoicesList();
+  showToast("تم حذف جميع الفواتير المحفوظة");
+}
+
+const _origToggleOnlySelected = toggleOnlySelected;
+toggleOnlySelected = function() {
+  if (showingSavedInvoices) {
+    showingSavedInvoices = false;
+    document.getElementById('savedInvoicesPanel').classList.add('hidden');
+    document.getElementById('btnSavedInvoices').classList.remove('active');
+  }
+  _origToggleOnlySelected();
+};
+
+
+function buildActiveInvoiceObj() {
+  const items = [];
+  let totalAmount = 0;
+  let totalItems = 0;
+  for (const [idxStr, qty] of Object.entries(quantities)) {
+    const p = PRODUCTS[parseInt(idxStr, 10)];
+    if (p && qty > 0) {
+      const lineTotal = p.sellPrice * qty;
+      items.push({
+        name: p.name,
+        category: p.category,
+        qty: qty,
+        sellPrice: p.sellPrice,
+        lineTotal: lineTotal
+      });
+      totalAmount += lineTotal;
+      totalItems += qty;
+    }
+  }
+  const custInput = document.getElementById('customerNameInput');
+  const customerName = (custInput && custInput.value.trim()) ? custInput.value.trim() : "زبون نقدي / بدون اسم";
+  const now = new Date();
+  return {
+    invNumber: "حالية",
+    customerName: customerName,
+    dateTime: `${now.toLocaleDateString('ar-SY')} • ${now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' })}`,
+    totalItems: totalItems,
+    totalAmount: totalAmount,
+    items: items
+  };
+}
+
+function formatInvoiceForSharing(inv) {
+  const lines = [
+    `🧾 *فاتورة مبيعات*`,
+    `👤 الزبون: ${inv.customerName}`,
+    `🕒 التاريخ: ${inv.dateTime}`,
+    `----------------------`
+  ];
+  inv.items.forEach((it, idx) => {
+    lines.push(`${idx + 1}. ${it.name} | عدد: ${it.qty} × ${formatNum(it.sellPrice)} = *${formatNum(it.lineTotal)}*`);
+  });
+  lines.push(`----------------------`);
+  lines.push(`📦 عدد القطع: *${formatNum(inv.totalItems)}*`);
+  lines.push(`💰 *الإجمالي: ${formatNum(inv.totalAmount)}*`);
+  return lines.join("\n");
+}
+
+function openShareModalWithText(txt) {
+  const ta = document.getElementById('sharePreviewText');
+  const modal = document.getElementById('shareModal');
+  if (ta && modal) {
+    ta.value = txt;
+    modal.classList.remove('hidden');
+  }
+}
+
+function closeShareModal() {
+  const modal = document.getElementById('shareModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function copyPreviewText() {
+  const ta = document.getElementById('sharePreviewText');
+  if (!ta) return;
+  ta.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(() => showToast("تم نسخ الفاتورة ✓")).catch(() => {
+      document.execCommand('copy');
+      showToast("تم نسخ الفاتورة ✓");
+    });
+  } else {
+    document.execCommand('copy');
+    showToast("تم نسخ الفاتورة ✓");
+  }
+}
+
+function downloadPreviewText() {
+  const ta = document.getElementById('sharePreviewText');
+  if (!ta || !ta.value.trim()) return;
+  triggerTxtDownload(ta.value, `فاتورة_${Date.now()}.txt`);
+}
+
+function triggerTxtDownload(content, filename) {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("تم تصدير ملف الفاتورة ✓");
+}
+
+async function dispatchInvoiceShare(inv) {
+  if (!inv.items || inv.items.length === 0) {
+    showToast("لا توجد مواد في الفاتورة لمشاركتها");
+    return;
+  }
+  const text = formatInvoiceForSharing(inv);
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `فاتورة - ${inv.customerName}`,
+        text: text
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); } catch (e) {}
+  }
+  openShareModalWithText(text);
+  showToast("تم تجهيز الفاتورة ونسخها");
+}
+
+function shareCurrentInvoice() {
+  dispatchInvoiceShare(buildActiveInvoiceObj());
+}
+
+function downloadCurrentInvoiceTxt() {
+  const inv = buildActiveInvoiceObj();
+  if (!inv.items || inv.items.length === 0) {
+    showToast("لا توجد مواد في الفاتورة لتصديرها");
+    return;
+  }
+  const safeName = inv.customerName.replace(/[\\/:*?"<>|]/g, '_');
+  triggerTxtDownload(formatInvoiceForSharing(inv), `فاتورة_${safeName}.txt`);
+}
+
+function shareSavedInvoice(id) {
+  const inv = savedInvoices.find(x => x.id === id);
+  if (inv) dispatchInvoiceShare(inv);
+}
+
+function downloadSavedInvoiceTxt(id) {
+  const inv = savedInvoices.find(x => x.id === id);
+  if (!inv) return;
+  const safeName = inv.customerName.replace(/[\\/:*?"<>|]/g, '_');
+  triggerTxtDownload(formatInvoiceForSharing(inv), `فاتورة_${inv.invNumber}_${safeName}.txt`);
+}
+
+loadFromStorage();
+
+function updateCatalogMetaCount() {
+  const el = document.getElementById('topCatalogMeta');
+  if (!el) return;
+  const cats = new Set(PRODUCTS.map(p => p.category));
+  el.textContent = `المواد المعتمدة (${PRODUCTS.length} مادة • ${cats.size} أقسام)`;
+}
+
+function openAddProductModal() {
+  const modal = document.getElementById('addProductModal');
+  const catSel = document.getElementById('newProdCategory');
+  const nameIn = document.getElementById('newProdName');
+  const sellIn = document.getElementById('newProdSell');
+  const usdIn = document.getElementById('newProdUsd');
+  const cntIn = document.getElementById('newProdCount');
+  populateCategorySelect(currentCategory);
+  if (nameIn) nameIn.value = '';
+  if (sellIn) sellIn.value = '0';
+  if (usdIn) usdIn.value = '0';
+  if (cntIn) cntIn.value = '1';
+  if (modal) modal.classList.remove('hidden');
+  if (nameIn) setTimeout(() => nameIn.focus(), 50);
+}
+
+function closeAddProductModal() {
+  const modal = document.getElementById('addProductModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function addNewProduct() {
+  const nameIn = document.getElementById('newProdName');
+  const catSel = document.getElementById('newProdCategory');
+  const sellIn = document.getElementById('newProdSell');
+  const usdIn = document.getElementById('newProdUsd');
+  const cntIn = document.getElementById('newProdCount');
+
+  const name = nameIn ? nameIn.value.trim() : '';
+  const category = catSel ? catSel.value : 'غذائيات';
+  const sellPrice = sellIn ? Math.round(parseFloat(sellIn.value) || 0) : 0;
+  const packUsd = usdIn ? (parseFloat(usdIn.value) || 0) : 0;
+  const rawCount = cntIn ? parseFloat(cntIn.value) : 1;
+  const packCount = (!isNaN(rawCount) && rawCount > 0) ? rawCount : 1;
+
+  if (!name) {
+    showToast("يرجى إدخال اسم المادة أولاً");
+    if (nameIn) nameIn.focus();
+    return;
+  }
+
+  const exists = PRODUCTS.some(p => p.category === category && p.name.trim().toLowerCase() === name.toLowerCase());
+  if (exists) {
+    showToast("هذه المادة موجودة مسبقاً في نفس القسم");
+    return;
+  }
+
+  PRODUCTS.push({
+    category: category,
+    name: name,
+    sellPrice: sellPrice,
+    packUsd: packUsd,
+    packCount: packCount
+  });
+
+  saveToStorage();
+  updateCatalogMetaCount();
+  closeAddProductModal();
+  renderMainTable();
+  showToast(`تمت إضافة "${name}" وحفظها تلقائياً ✓`);
+}
+
+
+function openAddCategoryModal() {
+  const modal = document.getElementById('addCategoryModal');
+  const nameIn = document.getElementById('newCatName');
+  const rateIn = document.getElementById('newCatRate');
+  const curRate = parseFloat(document.getElementById('activeRateInput').value);
+  if (nameIn) nameIn.value = '';
+  if (rateIn) rateIn.value = (!isNaN(curRate) && curRate > 0) ? curRate : 15600;
+  if (modal) modal.classList.remove('hidden');
+  if (nameIn) setTimeout(() => nameIn.focus(), 50);
+}
+
+function closeAddCategoryModal() {
+  const modal = document.getElementById('addCategoryModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function addNewCategory() {
+  const nameIn = document.getElementById('newCatName');
+  const rateIn = document.getElementById('newCatRate');
+  const catName = nameIn ? nameIn.value.trim() : '';
+  const rawRate = rateIn ? parseFloat(rateIn.value) : 15600;
+  const rate = (!isNaN(rawRate) && rawRate > 0) ? rawRate : 15600;
+
+  if (!catName || catName === 'الكل') {
+    showToast("يرجى إدخال اسم صنف صحيح");
+    if (nameIn) nameIn.focus();
+    return;
+  }
+
+  const exists = getAllCategories().some(c => c.trim().toLowerCase() === catName.toLowerCase());
+  if (exists) {
+    showToast("هذا الصنف موجود مسبقاً");
+    return;
+  }
+
+  EXCHANGE_RATES[catName] = rate;
+  currentCategory = catName;
+  saveToStorage();
+  renderCategoryTabs();
+  updateCatalogMetaCount();
+  syncRateHeader();
+  renderMainTable();
+  closeAddCategoryModal();
+  showToast(`تمت إضافة صنف "${catName}" وحفظه ✓`);
+}
+
+renderCategoryTabs();
+updateCatalogMetaCount();
+loadSavedInvoices();
+syncRateHeader();
+renderMainTable();
+updateTotals();
+</script>
+</body>
+</html>
